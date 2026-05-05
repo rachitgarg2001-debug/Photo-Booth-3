@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📸 Cute Snaps</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:    #5bbfdc;
+    --blue2:   #4aafc9;
+    --cream:   #f5eed8;
+    --cream2:  #ede0be;
+    --yellow:  #f5d84a;
+    --orange:  #e8722a;
+    --orange2: #d4601a;
+    --pink:    #f4b8d0;
+    --pink2:   #e89ab8;
+    --white:   #ffffff;
+    --dark:    #2a1f1f;
+    --text:    #2a1f1f;
+    --muted:   #7a6a5a;
+    --shadow:  rgba(42,31,31,0.18);
+    --check1:  #5bbfdc;
+    --check2:  #6ecce8;
+    --green:   #25D366;
+    --green2:  #1da851;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 3rem;
+    overflow-x: hidden;
+    position: relative;
+    /* Checkerboard background */
+    background-color: var(--check1);
+    background-image:
+      linear-gradient(45deg, var(--check2) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--check2) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--check2) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--check2) 75%);
+    background-size: 48px 48px;
+    background-position: 0 0, 0 24px, 24px -24px, -24px 0px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 2.2rem 2rem 0.5rem;
+    position: relative;
+    z-index: 1;
+    animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  .header .sub {
+    font-family: 'Fredoka One', cursive;
+    font-size: 30px;
+    color: var(--white);
+    /* hand-drawn italic feel */
+    transform: rotate(-3deg);
+    display: inline-block;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.12);
+    letter-spacing: 0.5px;
+    margin-bottom: -4px;
+  }
+
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 74px;
+    line-height: 1;
+    color: var(--pink);
+    text-shadow:
+      4px 4px 0 var(--pink2),
+      6px 6px 0 rgba(0,0,0,0.1);
+    letter-spacing: 1px;
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+
+  .header .tagline {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: var(--white);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+    transform: rotate(-1deg);
+    display: inline-block;
+    margin-top: -4px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 1.4rem;
+    width: 100%;
+    max-width: 1100px;
+    padding: 1.2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+  .left  { display: flex; flex-direction: column; gap: 1.1rem; }
+  .right { display: flex; flex-direction: column; gap: 1.1rem; }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--cream);
+    border: 3px solid var(--dark);
+    border-radius: 18px;
+    padding: 1.2rem 1.3rem;
+    box-shadow: 5px 5px 0 var(--dark);
+    position: relative;
+  }
+
+  .panel-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    color: var(--dark);
+    margin-bottom: 12px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── CAMERA ── */
+  .cam-outer {
+    background: var(--cream);
+    border: 3px solid var(--dark);
+    border-radius: 20px;
+    padding: 1rem;
+    box-shadow: 5px 5px 0 var(--dark);
+  }
+
+  .cam-wrap {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #111;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 3px solid #222;
+  }
+
+  #video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scaleX(-1);
+  }
+
+  .cam-idle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #111;
+  }
+
+  .cam-idle-circle {
+    width: 90px;
+    height: 90px;
+    background: var(--pink);
+    border-radius: 50%;
+    border: 4px solid var(--pink2);
+    box-shadow: 0 4px 0 var(--pink2), inset 0 -4px 0 rgba(0,0,0,0.1);
+    animation: floatBob 2.5s ease-in-out infinite;
+  }
+  @keyframes floatBob {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  .cam-idle p {
+    font-size: 14px;
+    font-weight: 700;
+    color: #aaa;
+    letter-spacing: 0.02em;
+  }
+
+  /* Countdown */
+  .countdown-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: rgba(0,0,0,0.25);
+  }
+
+  .count-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 200px;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.15s;
+    text-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 0 60px rgba(255,200,100,0.7);
+    line-height: 1;
+  }
+
+  .flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 9px;
+  }
+
+  .shot-indicator {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(0,0,0,0.75);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    color: white;
+    display: none;
+    backdrop-filter: blur(6px);
+  }
+
+  .rec-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: #ff5555;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: blink 1s infinite;
+  }
+
+  /* ── STRIP FRAMES ── */
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .frame {
+    aspect-ratio: 4/3;
+    background: #1a1a1a;
+    border: 3px solid #2a2a2a;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: border-color 0.25s, transform 0.2s;
+    box-shadow: 3px 3px 0 #111;
+  }
+  .frame:hover { transform: scale(1.04) rotate(-1.5deg); }
+  .frame.done  { border-color: var(--yellow); box-shadow: 3px 3px 0 var(--orange); }
+  .frame img   { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame-num   { font-family: 'Fredoka One', cursive; font-size: 30px; color: #444; }
+
+  .tick {
+    position: absolute;
+    bottom: 7px; right: 7px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--yellow);
+    border: 2px solid var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tick svg { width: 11px; height: 11px; stroke: var(--dark); fill: none; stroke-width: 3; }
+
+  /* ── STATUS ── */
+  .status-line {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    padding: 10px 0 2px;
+    min-height: 34px;
+    transition: color 0.3s;
+    letter-spacing: 0.02em;
+  }
+  .status-line.ok  { color: #2a9e60; }
+  .status-line.err { color: #d44; }
+
+  /* ── BOTTOM BUTTONS ── */
+  .bottom-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    align-items: stretch;
+  }
+
+  .btn-start {
+    flex: 0 0 auto;
+    padding: 15px 22px;
+    background: var(--yellow);
+    color: var(--dark);
+    border: 3px solid var(--dark);
+    border-radius: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--dark);
+    transition: all 0.15s;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .btn-start:hover  { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--dark); }
+  .btn-start:active { transform: translate(2px,2px);   box-shadow: 2px 2px 0 var(--dark); }
+  .btn-start:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: 4px 4px 0 var(--dark); }
+
+  .btn-ready {
+    flex: 1;
+    padding: 15px 24px;
+    background: var(--orange);
+    color: white;
+    border: 3px solid var(--dark);
+    border-radius: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--dark);
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.2);
+  }
+  .btn-ready:hover  { background: var(--orange2); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--dark); }
+  .btn-ready:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--dark); }
+  .btn-ready:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+  .kbd-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .kbd {
+    display: inline-block;
+    background: var(--cream2);
+    border: 2px solid var(--dark);
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--dark);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* ── RESULT PANEL ── */
+  .result-actions { display: flex; flex-direction: column; gap: 9px; }
+
+  .btn-download {
+    width: 100%;
+    padding: 14px;
+    background: var(--orange);
+    color: white;
+    border: 3px solid var(--dark);
+    border-radius: 13px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--dark);
+    transition: all 0.15s;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.2);
+  }
+  .btn-download:hover  { background: var(--orange2); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--dark); }
+  .btn-download:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--dark); }
+
+  .btn-whatsapp {
+    width: 100%;
+    padding: 14px;
+    background: var(--green);
+    color: white;
+    border: 3px solid var(--dark);
+    border-radius: 13px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--dark);
+    transition: all 0.15s;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-whatsapp:hover  { background: var(--green2); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--dark); }
+  .btn-whatsapp:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--dark); }
+
+  .btn-retake {
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    color: var(--muted);
+    border: 2px dashed var(--cream2);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-retake:hover { color: var(--dark); border-color: var(--dark); }
+
+  /* ── CHIPS (countdown / filter) ── */
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .chip {
+    flex: 1;
+    padding: 9px 6px;
+    background: var(--white);
+    border: 2.5px solid var(--dark);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    box-shadow: 2px 2px 0 var(--dark);
+    white-space: nowrap;
+  }
+  .chip:hover { background: var(--cream2); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--dark); }
+  .chip:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--dark); }
+  .chip.on {
+    background: var(--yellow);
+    box-shadow: 2px 2px 0 var(--orange);
+    border-color: var(--orange);
+    color: var(--dark);
+  }
+
+  /* ── HOW TO USE ── */
+  .steps { display: flex; flex-direction: column; gap: 7px; }
+  .step  {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.4;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .step-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px;
+    color: var(--orange);
+    flex-shrink: 0;
+    width: 20px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes popIn  { 0%{opacity:0;transform:scale(0.82) translateY(-24px)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes blink  { 0%,100%{opacity:1} 50%{opacity:0.15} }
+  @keyframes snapIn { 0%{opacity:0;transform:scale(0.82) rotate(-4deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+  .snap-in { animation: snapIn 0.35s cubic-bezier(.34,1.56,.64,1) both; }
+
+  canvas { display: none; }
+
+  @media (max-width: 800px) {
+    .main { grid-template-columns: 1fr; }
+    .right { order: -1; }
+    .count-num { font-size: 120px; }
+    .header h1 { font-size: 52px; }
+    .btn-ready { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="sub">Ta-Da! Here's Your</div><br>
+  <h1>Cute Snaps</h1><br>
+  <div class="tagline">Like You !!</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="cam-outer">
+
+      <!-- Camera preview -->
+      <div class="cam-wrap" id="cam-wrap">
+        <div class="cam-idle" id="cam-idle">
+          <div class="cam-idle-circle"></div>
+          <p>Press "Start Camera" to begin</p>
+        </div>
+        <video id="video" autoplay playsinline style="display:none;"></video>
+        <div class="countdown-overlay" id="countdown-overlay" style="display:none;">
+          <span class="count-num" id="count-num"></span>
+        </div>
+        <div class="flash-overlay" id="flash"></div>
+        <div class="shot-indicator" id="shot-indicator">
+          <span class="rec-dot"></span><span id="shot-text">Photo 1 of 3</span>
+        </div>
+      </div>
+
+      <!-- Strip frames -->
+      <div class="strip" id="strip">
+        <div class="frame" id="f0"><span class="frame-num">1</span></div>
+        <div class="frame" id="f1"><span class="frame-num">2</span></div>
+        <div class="frame" id="f2"><span class="frame-num">3</span></div>
+      </div>
+
+    </div>
+
+    <!-- Status + buttons -->
+    <div class="status-line" id="status">Start camera → press Ready or hit Enter / Space 📸</div>
+
+    <div class="bottom-row">
+      <button class="btn-start" id="cam-btn" onclick="startCam()">Start Camera</button>
+      <button class="btn-ready" id="ready-btn" onclick="triggerBooth()" disabled>Ready – Take 3 Photos!</button>
+    </div>
+
+    <div class="kbd-hint">
+      press <span class="kbd">Enter</span> or <span class="kbd">Space</span> to trigger
+    </div>
+
+    <!-- Result panel -->
+    <div class="panel" id="result-panel" style="display:none;">
+      <div class="panel-title">🎉 Your Strip is Ready!</div>
+      <div class="result-actions">
+        <button class="btn-download" onclick="downloadStrip()">💾 Download Strip</button>
+        <button class="btn-whatsapp" onclick="shareWhatsApp()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Share on WhatsApp
+        </button>
+        <button class="btn-retake" onclick="resetBooth()">↩ Retake Photos</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+
+    <div class="panel">
+      <div class="panel-title">Count Down</div>
+      <div class="chip-row">
+        <button class="chip on" onclick="setDelay(3,this)">3 sec</button>
+        <button class="chip"    onclick="setDelay(5,this)">5 sec</button>
+        <button class="chip"    onclick="setDelay(10,this)">10 sec</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Filters</div>
+      <div class="chip-row">
+        <button class="chip on" style="flex:1 0 calc(33% - 6px)" onclick="setFilter('none',this)">None</button>
+        <button class="chip"    style="flex:1 0 calc(33% - 6px)" onclick="setFilter('grayscale(100%)',this)">B &amp; W</button>
+        <button class="chip"    style="flex:1 0 calc(33% - 6px)" onclick="setFilter('sepia(85%)',this)">Sepia</button>
+        <button class="chip"    style="flex:1 0 calc(33% - 6px)" onclick="setFilter('contrast(1.3) saturate(1.5)',this)">Vivid</button>
+        <button class="chip"    style="flex:1 0 calc(33% - 6px)" onclick="setFilter('brightness(1.1) contrast(0.88)',this)">Soft</button>
+        <button class="chip"    style="flex:1 0 calc(33% - 6px)" onclick="setFilter('hue-rotate(30deg) saturate(1.2)',this)">Warm</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">How to Use</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1.</div><span>Start the camera</span></div>
+        <div class="step"><div class="step-num">2.</div><span>Choose countdown &amp; filter</span></div>
+        <div class="step"><div class="step-num">3.</div><span>Press <strong>Ready</strong> or hit Enter</span></div>
+        <div class="step"><div class="step-num">4.</div><span>3 photos auto-captured 📸</span></div>
+        <div class="step"><div class="step-num">5.</div><span>Download strip or share on WhatsApp 💚</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+<canvas id="strip-canvas"></canvas>
+
+<script>
+let stream = null, delay = 3, shooting = false, photos = [], filterVal = 'none';
+const video  = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+function setDelay(d, el) {
+  delay = d;
+  el.closest('.panel').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function setFilter(f, el) {
+  filterVal = f;
+  el.closest('.chip-row').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  if (video) video.style.filter = f;
+}
+
+async function startCam() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+      audio: false
+    });
+    video.srcObject = stream;
+    video.style.display = 'block';
+    video.style.filter = filterVal;
+    document.getElementById('cam-idle').style.display = 'none';
+    document.getElementById('ready-btn').disabled = false;
+    document.getElementById('cam-btn').textContent = '✅ Camera On';
+    document.getElementById('cam-btn').disabled = true;
+    setStatus('Camera ready! Press Ready or hit Enter 💖');
+  } catch (e) {
+    setStatus('Camera blocked — allow access in browser settings 😢', 'err');
+  }
+}
+
+function setStatus(msg, type) {
+  const s = document.getElementById('status');
+  s.textContent = msg;
+  s.className = 'status-line' + (type ? ' ' + type : '');
+}
+
+function triggerBooth() {
+  if (shooting || !stream) return;
+  if (document.getElementById('ready-btn').disabled) return;
+  startShooting();
+}
+
+async function startShooting() {
+  shooting = true;
+  photos = [];
+  document.getElementById('ready-btn').disabled = true;
+  document.getElementById('result-panel').style.display = 'none';
+  ['f0','f1','f2'].forEach((id, i) => {
+    const f = document.getElementById(id);
+    f.innerHTML = `<span class="frame-num">${i + 1}</span>`;
+    f.classList.remove('done');
+  });
+
+  const badge  = document.getElementById('shot-indicator');
+  const sText  = document.getElementById('shot-text');
+  const cdOver = document.getElementById('countdown-overlay');
+
+  for (let i = 0; i < 3; i++) {
+    badge.style.display = 'block';
+    sText.textContent = `Photo ${i + 1} of 3`;
+    setStatus(`Get ready... photo ${i + 1} of 3 in ${delay} seconds ⏱`);
+    cdOver.style.display = 'flex';
+    await countdown(delay);
+    cdOver.style.display = 'none';
+    await snap(i);
+    if (i < 2) await sleep(700);
+  }
+
+  badge.style.display = 'none';
+  shooting = false;
+  document.getElementById('ready-btn').disabled = false;
+  document.getElementById('result-panel').style.display = 'block';
+  setStatus('All 3 photos taken! Download or share your strip 🎉', 'ok');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function countdown(secs) {
+  return new Promise(resolve => {
+    const el = document.getElementById('count-num');
+    let n = secs;
+    el.textContent = n;
+    el.style.opacity = '1';
+    const iv = setInterval(() => {
+      n--;
+      if (n <= 0) { clearInterval(iv); el.style.opacity = '0'; resolve(); }
+      else { el.textContent = n; }
+    }, 1000);
+  });
+}
+
+async function snap(idx) {
+  const flash = document.getElementById('flash');
+  flash.style.transition = 'opacity .04s';
+  flash.style.opacity = '0.95';
+  setTimeout(() => { flash.style.transition = 'opacity .4s'; flash.style.opacity = '0'; }, 60);
+
+  canvas.width  = video.videoWidth  || 1280;
+  canvas.height = video.videoHeight || 720;
+  ctx.save();
+  if (filterVal !== 'none') ctx.filter = filterVal;
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0);
+  ctx.restore();
+
+  const url = canvas.toDataURL('image/jpeg', 0.93);
+  photos.push(url);
+
+  const frame = document.getElementById('f' + idx);
+  frame.innerHTML = `<img src="${url}" class="snap-in">
+    <div class="tick"><svg viewBox="0 0 10 10"><polyline points="1.5,5.5 4,8 8.5,2"/></svg></div>`;
+  frame.classList.add('done');
+  setStatus(`Photo ${idx + 1} captured! 🌟`, 'ok');
+  await sleep(300);
+}
+
+function buildStripCanvas() {
+  return new Promise(resolve => {
+    if (photos.length < 3) { resolve(null); return; }
+    const sc = document.getElementById('strip-canvas');
+    const W = 1280, H = 720, GAP = 24, PAD = 40, TOP = 70;
+    sc.width  = W + PAD * 2;
+    sc.height = (H * 3) + (GAP * 2) + (PAD * 2) + (TOP * 2);
+
+    const c = sc.getContext('2d');
+    // Checkerboard bg
+    c.fillStyle = '#5bbfdc';
+    c.fillRect(0, 0, sc.width, sc.height);
+    const cs = 32;
+    c.fillStyle = '#6ecce8';
+    for (let row = 0; row * cs < sc.height; row++) {
+      for (let col = 0; col * cs < sc.width; col++) {
+        if ((row + col) % 2 === 0) c.fillRect(col * cs, row * cs, cs, cs);
+      }
+    }
+
+    // Cream strip bg
+    c.fillStyle = '#f5eed8';
+    c.beginPath();
+    c.roundRect(PAD - 12, TOP - 12, W + 24, sc.height - TOP * 2 + 24, 20);
+    c.fill();
+
+    // Title
+    c.fillStyle = '#f4b8d0';
+    c.font = 'bold 42px "Fredoka One", cursive';
+    c.textAlign = 'center';
+    c.fillText('📸 Cute Snaps 📸', sc.width / 2, TOP - 16);
+
+    const loads = photos.map((src, i) => new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        c.save();
+        c.beginPath();
+        if (c.roundRect) {
+          c.roundRect(PAD, TOP + PAD + i * (H + GAP), W, H, 12);
+        } else {
+          c.rect(PAD, TOP + PAD + i * (H + GAP), W, H);
+        }
+        c.clip();
+        c.drawImage(img, PAD, TOP + PAD + i * (H + GAP), W, H);
+        c.restore();
+        res();
+      };
+      img.src = src;
+    }));
+
+    Promise.all(loads).then(() => resolve(sc));
+  });
+}
+
+function downloadStrip() {
+  if (photos.length < 3) { setStatus('Take all 3 photos first! 📸', 'err'); return; }
+  buildStripCanvas().then(sc => {
+    if (!sc) return;
+    const a = document.createElement('a');
+    a.download = 'cute-snaps-strip.jpg';
+    a.href = sc.toDataURL('image/jpeg', 0.93);
+    a.click();
+    setStatus('Strip downloaded! 🎉', 'ok');
+  });
+}
+
+function shareWhatsApp() {
+  if (photos.length < 3) { setStatus('Take all 3 photos first! 📸', 'err'); return; }
+  // WhatsApp web share with a fun message
+  const msg = encodeURIComponent('Look at my cute photo booth strip! 📸✨ Made with Cute Snaps 💖');
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+  setStatus('WhatsApp opened! Share your strip 💚', 'ok');
+}
+
+function resetBooth() {
+  photos = [];
+  ['f0','f1','f2'].forEach((id, i) => {
+    const f = document.getElementById(id);
+    f.innerHTML = `<span class="frame-num">${i + 1}</span>`;
+    f.classList.remove('done');
+  });
+  document.getElementById('result-panel').style.display = 'none';
+  setStatus('Ready for another round! Press Ready or hit Enter 💫');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    if (!stream) startCam();
+    else if (!shooting) triggerBooth();
+  }
+});
+</script>
+</body>
+</html>
